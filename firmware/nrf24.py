@@ -3,16 +3,15 @@
 import time
 from machine import Pin
 
-# ---------- Comandos SPI ----------
-R_REGISTER   = 0x00   # 0x00 | dirección
-W_REGISTER   = 0x20   # 0x20 | dirección  (RF_CH -> 0x25)
+
+R_REGISTER   = 0x00   
+W_REGISTER   = 0x20  
 R_RX_PAYLOAD = 0x61
 W_TX_PAYLOAD = 0xA0
 FLUSH_TX     = 0xE1
 FLUSH_RX     = 0xE2
 NOP          = 0xFF
 
-# ---------- Registros ----------
 CONFIG      = 0x00
 EN_AA       = 0x01
 EN_RXADDR   = 0x02
@@ -27,7 +26,7 @@ RX_PW_P0    = 0x11
 FIFO_STATUS = 0x17
 
 PAYLOAD   = 32                      # payload fijo de 32 bytes
-ADDRESS   = b"UMNG1"                # misma dirección en TX y RX
+ADDRESS   = b"..."                # misma dirección en TX y RX
 POWER_DBM = (-18, -12, -6, 0)       # índice 0..3 -> bits RF_PWR
 RATES     = ("250 kbps", "1 Mbps", "2 Mbps")
 _RATE_BITS = (0x20, 0x00, 0x08)     # RF_DR_LOW / RF_DR_HIGH
