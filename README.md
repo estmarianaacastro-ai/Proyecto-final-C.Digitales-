@@ -125,8 +125,7 @@ https://github.com/estmarianaacastro-ai/Proyecto-final-C.Digitales-/tree/main
 │   ├── receptor/mainReceptor.py       # Nodo receptor: AP + recepción + servidor web
 │   └── nrf24.py                       # Driver del nRF24L01+
 ├── web/index.html                     # Radar (se sirve desde el Pico)
-├── hardware/                          # Esquemáticos y PCB (KiCad), lista de materiales
-├── mediciones/                        # Capturas con sus archivos fuente
+├── hardware/                          # Esquemáticos y PCB (KiCad), lista de materiales                     
 ├── docs/                              # Informe técnico y exportación del radar (PDF)
 └── media/                             # Fotos, capturas y video
 ```
@@ -138,9 +137,6 @@ https://github.com/estmarianaacastro-ai/Proyecto-final-C.Digitales-/tree/main
 | Redes visibles en la prueba con el celular | 58 |
 | Intervalo de escaneo (receptor / transmisor) | 2 s / 3 s |
 | Actualización de la interfaz | 1 s |
-| Alcance del enlace nRF24 en línea de vista | [X] m |
-| Entrega de paquetes a [X] m | [X] % |
-| Autonomía con batería 18650 | [X] h |
 
 ## ⚠️ Limitaciones conocidas
 
@@ -170,7 +166,7 @@ https://github.com/estmarianaacastro-ai/Proyecto-final-C.Digitales-/tree/main
 |---|---|
 | Luis Lemus | Hardware y electrónica |
 | Stefany Caceres | Firmware e interfaz web |
-| Mariana Castro | Mediciones y validación |
+| Mariana Castro | Validación |
 
 
 ## 🙏 Agradecimientos
