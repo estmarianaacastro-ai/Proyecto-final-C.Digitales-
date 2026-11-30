@@ -30,18 +30,9 @@ Este proyecto es un **escáner WiFi de dos nodos**:
 
 El enlace entre los dos nodos usa módulos **nRF24L01+ con PA+LNA y antena externa**, pensados para llegar más lejos que el WiFi del propio Pico. Así el radar muestra redes que el receptor, por sí solo, no alcanzaría a ver.
 
-```
- NODO REMOTO (Raspberry 2)                     NODO RECEPTOR (Raspberry 1)
- ┌──────────────────────┐                      ┌──────────────────────┐
- │ Pico 2W: escanea WiFi│                      │ Pico 2W: escanea WiFi│
- │ nRF24L01+PA+LNA      │ ── 2.4 GHz, canal 40 ─► nRF24L01+PA+LNA     │
- └──────────────────────┘                      │ Punto de acceso +    │
-                                               │ servidor web (radar) │
-                                               └──────────┬───────────┘
-                                                          │ WiFi "Scanner-Pico"
-                                                          ▼
-                                                   Celular / PC
-```
+
+<img src="hardware/diagrama de bloques.png" width="320">
+
 
 ## ✨ Características
 
