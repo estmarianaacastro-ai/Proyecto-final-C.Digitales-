@@ -61,7 +61,7 @@ En una prueba con el celular conectado a `192.168.4.1`, el radar mostró **58 re
 
 | Radar | Datos y gráficas | Lista de dispositivos |
 |---|---|---|
-| <img src="media/interfaz_principal.jpeg" width="220"> | <img src="media/datos_y_graficas.jpeg" width="220"> | <img src="media/lista_dispositivos.jpeg" width="220"> |
+| <img src="media/interfaz principal .jpeg" width="220"> | <img src="media/datso y graficas interfaz.jpeg" width="220"> | <img src="media/lista de dispositivos.jpeg" width="220"> |
 
 **Cómo leer el radar**
 
