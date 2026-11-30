@@ -1,123 +1,191 @@
-# Raspberry 2 (nodo remoto): escanea redes Wi-Fi y las envía por nRF24L01+
-#
-# Cableado nRF24L01 (igual que el receptor):
-# SCK -> GP18, MOSI -> GP19, MISO -> GP16, CSN -> GP17, CE -> GP20
-#
-# Paquetes enviados:
-#   "D" (9 bytes):  D + BSSID(6) + RSSI(1, con signo) + canal(1)
-#   "S" (32 bytes): S + BSSID(6) + SSID(hasta 25 bytes, relleno con 0)
-#                   (opcional, ver ENVIAR_SSID)
+<div align="center">
 
-import network
-import time
-from machine import Pin, SPI
-from nrf24 import NRF24
+# 📡 Radar WiFi de largo alcance
 
-# ------------------------------------------------------------
-# Configuración
-# ------------------------------------------------------------
-CANAL_RADIO = 40          # Debe ser igual en el receptor
-SCAN_CADA_S = 3           # Segundos entre escaneos
-PAUSA_MS = 30             # Pausa entre paquetes
-REINTENTOS = 3            # Reintentos por paquete si no hay confirmación
-ENVIAR_SSID = True        # Envía un segundo paquete con el nombre de la red
+### Escáner de redes 2.4 GHz con dos Raspberry Pi Pico 2W enlazadas por radio nRF24L01+PA+LNA
 
-led = Pin("LED", Pin.OUT)
+**Mira en un radar web las redes WiFi que te rodean, incluso las que solo ve un nodo remoto.**
 
-# ------------------------------------------------------------
-# Hardware
-# ------------------------------------------------------------
-spi = SPI(
-    0,
-    baudrate=4_000_000,
-    polarity=0,
-    phase=0,
-    sck=Pin(18),
-    mosi=Pin(19),
-    miso=Pin(16)
-)
+![Raspberry Pi Pico 2W](https://img.shields.io/badge/Raspberry%20Pi-Pico%202W-c51a4a)
+![nRF24L01+](https://img.shields.io/badge/Radio-nRF24L01%2B%20PA%2BLNA-blue)
+![MicroPython](https://img.shields.io/badge/Firmware-MicroPython-green)
+![License](https://img.shields.io/badge/License-MIT-lightgrey)
 
-radio = NRF24(
-    spi,
-    csn=17,
-    ce=20,
-    channel=CANAL_RADIO,
-    power=3,
-    rate=1,
-    auto_ack=True,
-    crc=True
-)
+<img src="media/interfaz_principal.jpeg" alt="Radar WiFi en el celular" width="320">
 
-wifi = network.WLAN(network.STA_IF)
-wifi.active(True)
+</div>
 
+---
 
-# ------------------------------------------------------------
-# Funciones
-# ------------------------------------------------------------
-def mac_texto(b):
-    return ":".join("%02x" % x for x in b)
+## 🌌 El problema
 
+La banda de 2.4 GHz está llena de routers, cámaras, impresoras y dispositivos IoT. Las apps del celular muestran una lista de redes, pero solo las que están al alcance del celular y sin una idea clara del entorno. Los equipos profesionales son caros y poco portátiles.
 
-def enviar(paquete):
-    """Envía un paquete con reintentos. Devuelve True si hubo confirmación."""
-    for i in range(REINTENTOS):
-        try:
-            if radio.send(paquete):
-                return True
-        except Exception as e:
-            print("Error nRF24:", e)
-        time.sleep_ms(20 * (i + 1))
-    return False
+## 💡 La solución
 
+Este proyecto es un **escáner WiFi de dos nodos**:
 
-def paquete_datos(bssid, rssi, canal):
-    return bytes([ord("D")]) + bytes(bssid) + bytes([rssi & 0xFF, canal & 0xFF])
+- **Nodo remoto (Raspberry 2):** escanea redes con el chip WiFi del Pico 2W y envía cada una por radio.
+- **Nodo receptor (Raspberry 1):** escanea sus propias redes, recibe los datos del nodo remoto, los combina y **sirve una página web con un radar** a la que te conectas desde el celular.
 
+El enlace entre los dos nodos usa módulos **nRF24L01+ con PA+LNA y antena externa**, pensados para llegar más lejos que el WiFi del propio Pico. Así el radar muestra redes que el receptor, por sí solo, no alcanzaría a ver.
 
-def paquete_ssid(bssid, ssid):
-    p = bytes([ord("S")]) + bytes(bssid) + bytes(ssid[:25])
-    return p + bytes(32 - len(p))          # relleno con ceros hasta 32 bytes
+```
+ NODO REMOTO (Raspberry 2)                     NODO RECEPTOR (Raspberry 1)
+ ┌──────────────────────┐                      ┌──────────────────────┐
+ │ Pico 2W: escanea WiFi│                      │ Pico 2W: escanea WiFi│
+ │ nRF24L01+PA+LNA      │ ── 2.4 GHz, canal 40 ─► nRF24L01+PA+LNA     │
+ └──────────────────────┘                      │ Punto de acceso +    │
+                                               │ servidor web (radar) │
+                                               └──────────┬───────────┘
+                                                          │ WiFi "Scanner-Pico"
+                                                          ▼
+                                                   Celular / PC
+```
 
+## ✨ Características
 
-# ------------------------------------------------------------
-# Programa principal
-# ------------------------------------------------------------
-print("Raspberry 2: escaneando redes Wi-Fi...")
+- 🎯 **Radar web** con un punto por red; el color indica el tipo de seguridad
+- 🔗 **Dos fuentes combinadas:** redes locales, redes remotas y redes vistas por ambos nodos (columna *Origen*)
+- 📶 Datos por red: SSID, BSSID, canal, RSSI, RSSI máximo, seguridad, detecciones y última vez vista
+- 🎚️ **Filtro de potencia visible** (−100 a −20 dBm) y filtro por texto
+- 📈 **Gráfica de potencia recibida vs. tiempo** por red
+- 📋 **Lista ordenable** y exportación a **CSV**
+- ⏸️ Botones de **Pausar** y **Limpiar**
+- 🔋 Portátil: alimentación por USB o batería Li-ion 18650
+- 🌐 Sin instalar nada: el Pico crea su propia red WiFi y sirve la página
 
-while True:
-    inicio = time.ticks_ms()
+En una prueba con el celular conectado a `192.168.4.1`, el radar mostró **58 redes visibles**.
 
-    try:
-        redes = wifi.scan()
-        # Las más fuertes primero: si el ciclo se corta, no se pierden las mejores
-        redes.sort(key=lambda r: r[3], reverse=True)
+## 🖥️ Interfaz web
 
-        enviados = 0
-        fallidos = 0
+| Radar | Datos y gráficas | Lista de dispositivos |
+|---|---|---|
+| <img src="media/interfaz_principal.jpeg" width="220"> | <img src="media/datos_y_graficas.jpeg" width="220"> | <img src="media/lista_dispositivos.jpeg" width="220"> |
 
-        for ssid, bssid, canal, rssi, seguridad, oculto in redes:
-            if enviar(paquete_datos(bssid, rssi, canal)):
-                enviados += 1
-                led.toggle()
-                print("Enviado:", mac_texto(bssid), "| RSSI:", rssi, "| Canal:", canal)
-            else:
-                fallidos += 1
-                print("Sin confirmación:", mac_texto(bssid))
+**Cómo leer el radar**
 
-            if ENVIAR_SSID and ssid:
-                enviar(paquete_ssid(bssid, ssid))
+- **Distancia al centro:** intensidad de señal (RSSI). Cerca del centro, señal más fuerte.
+- **Ángulo:** canal WiFi (CH1 arriba, en sentido horario). **No es la dirección física** de la red.
+- **Zonas:** las redes que ve mejor el nodo receptor ocupan la zona interior; las que llegan más fuertes por el nodo remoto, la exterior.
+- **Posición esquemática:** el radar no mide distancia real, la estima de forma relativa a partir del RSSI.
 
-            time.sleep_ms(PAUSA_MS)
+🎥 **Video de demostración:** [enlace al video]
 
-        print(
-            "Escaneo listo: %d redes, %d enviadas, %d sin confirmar"
-            % (len(redes), enviados, fallidos)
-        )
+## 🧠 ¿Cómo funciona?
 
-    except Exception as e:
-        print("Error en Raspberry 2:", e)
+1. La Raspberry 2 ejecuta `wifi.scan()` cada 3 s y envía por nRF24 un paquete de 9 bytes por cada red:
 
-    # Mantiene el periodo total constante, sin contar lo que tardó el escaneo
-    gastado = time.ticks_diff(time.ticks_ms(), inicio) // 1000
-    time.sleep(max(1, SCAN_CADA_S - gastado))
+| Byte | Contenido |
+|---|---|
+| 0 | Marca `D` |
+| 1-6 | BSSID |
+| 7 | RSSI en dBm (byte con signo) |
+| 8 | Canal WiFi |
+
+2. La Raspberry 1 escanea cada 2 s, aplica un filtro exponencial al RSSI y guarda las redes por BSSID.
+3. Recibe los paquetes nRF24 y los guarda como redes remotas.
+4. Su servidor HTTP responde en `/api` con un JSON (redes locales y remotas); la página lo consulta cada 1 s.
+5. El navegador une ambas listas por BSSID y dibuja el radar.
+
+Radio: canal 40 (2440 MHz), SPI0 a 4 MHz, confirmación automática y CRC activados.
+
+## 🔌 Conexión del nRF24L01+ (igual en ambos nodos)
+
+| nRF24L01+ | Pico 2W |
+|---|---|
+| VCC | 3V3 (con condensador de 10-100 µF + 100 nF cerca del módulo) |
+| GND | GND |
+| CE | GP20 |
+| CSN | GP17 |
+| SCK | GP18 |
+| MOSI | GP19 |
+| MISO | GP16 |
+
+> ⚠️ Los módulos PA+LNA son sensibles al ruido de alimentación: sin el condensador de desacople pueden fallar. Alimentar siempre a 3.3 V y con la antena conectada.
+
+## 🧰 Materiales
+
+| Cant. | Componente |
+|---|---|
+| 2 | Raspberry Pi Pico 2W |
+| 2 | Módulo nRF24L01+ PA+LNA con conector SMA |
+| 2 | Antena 2.4 GHz SMA |
+| 2 | Condensador 10-100 µF y 100 nF |
+| 1-2 | Batería Li-ion 18650 de 1200 mAh, 3.7 V |
+| — | [Cables, módulo de carga/elevador, carcasa] |
+
+## 🚀 Inicio rápido
+
+1. Clona el repositorio:
+   ```bash
+   git clone https://github.com/[usuario]/[repositorio].git
+   ```
+2. Instala MicroPython en las dos Pico 2W y arma el cableado de la tabla anterior.
+3. **Raspberry 2 (remoto):** copia `firmware/transmisor/maintransmisor.py` como `main.py` y `firmware/nrf24.py`.
+4. **Raspberry 1 (receptor):** copia `firmware/receptor/mainReceptor.py` como `main.py`, `firmware/nrf24.py` y `web/index.html`.
+5. Cambia `AP_PASS` en el receptor por una contraseña propia.
+6. Enciende las dos Pico. En tu celular conéctate a la red `Scanner-Pico` y abre `http://192.168.4.1`.
+
+## 📂 Estructura del repositorio
+
+```
+├── firmware/
+│   ├── transmisor/maintransmisor.py   # Nodo remoto: escaneo + envío por nRF24
+│   ├── receptor/mainReceptor.py       # Nodo receptor: AP + recepción + servidor web
+│   └── nrf24.py                       # Driver del nRF24L01+
+├── web/index.html                     # Radar (se sirve desde el Pico)
+├── hardware/                          # Esquemáticos y PCB (KiCad), lista de materiales
+├── mediciones/                        # Capturas con sus archivos fuente
+├── docs/                              # Informe técnico y exportación del radar (PDF)
+└── media/                             # Fotos, capturas y video
+```
+
+## 📏 Resultados
+
+| Medida | Valor |
+|---|---|
+| Redes visibles en la prueba con el celular | 58 |
+| Intervalo de escaneo (receptor / transmisor) | 2 s / 3 s |
+| Actualización de la interfaz | 1 s |
+| Alcance del enlace nRF24 en línea de vista | [X] m |
+| Entrega de paquetes a [X] m | [X] % |
+| Autonomía con batería 18650 | [X] h |
+
+## ⚠️ Limitaciones conocidas
+
+- El nRF24L01+ **no decodifica tramas WiFi**: se usa como enlace de datos. La identificación de redes la hace el chip WiFi (CYW43439) de cada Pico.
+- Las redes vistas solo por el nodo remoto **no muestran SSID**, porque el paquete no lo incluye.
+- El radar muestra **cercanía relativa** por RSSI, no distancia ni dirección reales.
+- La medición de espectro con el nRF24 está **pausada** en esta versión para priorizar la recepción.
+- Los campos *Oculta* y *Seguridad* se están revisando: en la exportación aparecen casi siempre iguales.
+
+## 🗺️ Trabajo futuro
+
+- [ ] Incluir el SSID en el paquete nRF24 (por ejemplo, en un segundo paquete)
+- [ ] Reactivar el anillo de espectro del radar
+- [ ] Corregir la lectura de seguridad y redes ocultas
+- [ ] Antena direccional para estimar dirección
+- [ ] PCB propia y carcasa impresa en 3D
+
+## 📚 Documentación
+
+- [Informe técnico completo](./docs)
+- [Exportación del radar (PDF)](./docs)
+- [Mediciones y archivos fuente](./mediciones)
+
+## 👥 Equipo
+
+| Integrante | Rol |
+|---|---|
+| [Nombre 1] | [Hardware y electrónica] |
+| [Nombre 2] | [Firmware e interfaz web] |
+| [Nombre 3] | [Mediciones y validación] |
+
+## 📄 Licencia
+
+Software bajo licencia MIT. Hardware bajo CERN-OHL [o la que elijan].
+
+## 🙏 Agradecimientos
+
+[Docente, institución, documentación de Nordic Semiconductor y Raspberry Pi.]
