@@ -178,9 +178,9 @@ Radio: canal 40 (2440 MHz), SPI0 a 4 MHz, confirmación automática y CRC activa
 
 | Integrante | Rol |
 |---|---|
-| Luis Lemus | [Hardware y electrónica] |
-| Stefany Caceres | [Firmware e interfaz web] |
-| Mariana Castro | [Mediciones y validación] |
+| Luis Lemus | Hardware y electrónica |
+| Stefany Caceres | Firmware e interfaz web |
+| Mariana Castro | Mediciones y validación |
 
 
 ## 🙏 Agradecimientos
