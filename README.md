@@ -109,9 +109,8 @@ Radio: canal 40 (2440 MHz), SPI0 a 4 MHz, confirmación automática y CRC activa
 ## 🚀 Inicio rápido
 
 1. Clona el repositorio:
-   ```bash
- https://github.com/estmarianaacastro-ai/Proyecto-final-C.Digitales
-   ```
+https://github.com/estmarianaacastro-ai/Proyecto-final-C.Digitales-/tree/main
+  
 2. Instala MicroPython en las dos Pico 2W y arma el cableado de la tabla anterior.
 3. **Raspberry 2 (remoto):** copia `firmware/transmisor/maintransmisor.py` como `main.py` y `firmware/nrf24.py`.
 4. **Raspberry 1 (receptor):** copia `firmware/receptor/mainReceptor.py` como `main.py`, `firmware/nrf24.py` y `web/index.html`.
