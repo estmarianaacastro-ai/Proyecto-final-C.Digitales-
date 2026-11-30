@@ -70,7 +70,7 @@ En una prueba con el celular conectado a `192.168.4.1`, el radar mostró **58 re
 - **Zonas:** las redes que ve mejor el nodo receptor ocupan la zona interior; las que llegan más fuertes por el nodo remoto, la exterior.
 - **Posición esquemática:** el radar no mide distancia real, la estima de forma relativa a partir del RSSI.
 
-🎥 **Video de demostración:** [enlace al video]
+🎥 **Video de demostración:** https://drive.google.com/file/d/1-SUUIGqqKANA4wT0SkIdOqczXK_GrLFh/view?usp=sharing
 
 ## 🧠 ¿Cómo funciona?
 
@@ -119,7 +119,7 @@ Radio: canal 40 (2440 MHz), SPI0 a 4 MHz, confirmación automática y CRC activa
 
 1. Clona el repositorio:
    ```bash
-   git clone https://github.com/[usuario]/[repositorio].git
+   git clone https://github.com/estmarianaacastro-ai/Proyecto-final-C.Digitales.git
    ```
 2. Instala MicroPython en las dos Pico 2W y arma el cableado de la tabla anterior.
 3. **Raspberry 2 (remoto):** copia `firmware/transmisor/maintransmisor.py` como `main.py` y `firmware/nrf24.py`.
@@ -178,14 +178,15 @@ Radio: canal 40 (2440 MHz), SPI0 a 4 MHz, confirmación automática y CRC activa
 
 | Integrante | Rol |
 |---|---|
-| [Nombre 1] | [Hardware y electrónica] |
-| [Nombre 2] | [Firmware e interfaz web] |
-| [Nombre 3] | [Mediciones y validación] |
+| Luis Lemus | [Hardware y electrónica] |
+| Stefany Caceres | [Firmware e interfaz web] |
+| Mariana Castro | [Mediciones y validación] |
 
-## 📄 Licencia
-
-Software bajo licencia MIT. Hardware bajo CERN-OHL [o la que elijan].
 
 ## 🙏 Agradecimientos
 
-[Docente, institución, documentación de Nordic Semiconductor y Raspberry Pi.]
+Queremos agradecer de manera especial al profesor **José Rugeles**, quien
+nos guio durante todo el proyecto con sus explicaciones, sus
+recomendaciones técnicas y su exigencia, que nos llevó a probar, medir y
+documentar cada parte del trabajo.
+
