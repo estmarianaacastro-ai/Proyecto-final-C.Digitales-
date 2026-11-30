@@ -11,7 +11,7 @@
 ![MicroPython](https://img.shields.io/badge/Firmware-MicroPython-green)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey)
 
-<img src="media/interfaz_principal.jpeg" alt="Radar WiFi en el celular" width="320">
+<img src="media/interfaz_principal.jpeg" width="320">
 
 </div>
 
