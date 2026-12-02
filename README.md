@@ -172,7 +172,7 @@ https://github.com/estmarianaacastro-ai/Proyecto-final-C.Digitales-/tree/main
 ## 🙏 Agradecimientos
 
 Queremos agradecer de manera especial al profesor **José Rugeles**, quien
-nos guio durante todo el proyecto con sus explicaciones, sus
+nos guió durante todo el proyecto con sus explicaciones, sus
 recomendaciones técnicas y su exigencia, que nos llevó a probar, medir y
 documentar cada parte del trabajo.
 
